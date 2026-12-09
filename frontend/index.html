@@ -147,50 +147,6 @@
     </div>
   </header>
 
-      <p class="text-[11px] text-mocha/70 text-center pt-3 border-t border-beige">
-        &copy; 2026 Lumina Scarf. Hak Cipta Dilindungi.
-      </p>
-    </div>
-  </section>
-
-  <!-- NAVBAR UTAMA (Disembunyikan saat di view-auth) -->
-  <header id="mainHeader" class="sticky top-0 z-40 bg-cream/95 backdrop-blur border-b border-beige hidden">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
-      <a href="#" onclick="switchView('home')" class="flex items-center gap-2">
-        <span class="w-9 h-9 rounded-full bg-dusty text-white flex items-center justify-center font-serif text-xl font-bold">L</span>
-        <span class="font-serif text-2xl font-bold tracking-wide text-espresso">Lumina <span class="text-dustyDark">Scarf</span></span>
-      </a>
-
-      <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-mocha">
-        <button onclick="switchView('home')" class="hover:text-dustyDark transition">Home</button>
-        <button onclick="switchView('catalog')" class="hover:text-dustyDark transition">Produk</button>
-        <button onclick="scrollToCategories()" class="hover:text-dustyDark transition">Kategori</button>
-        <button onclick="switchView('about')" class="hover:text-dustyDark transition">Tentang Kami</button>
-        <button onclick="switchView('history')" class="hover:text-dustyDark transition">Riwayat Pesanan</button>
-      </nav>
-
-      <div class="flex items-center gap-3">
-        <div class="relative hidden sm:block">
-          <input type="text" id="navSearch" placeholder="Cari hijab..." oninput="handleNavSearch(this.value)"
-            class="pl-9 pr-3 py-1.5 text-sm rounded-full bg-white border border-beige focus:outline-none focus:border-dusty w-44 lg:w-56" />
-          <svg class="w-4 h-4 text-mocha absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/></svg>
-        </div>
-
-       <span id="activeUserBadge" class="hidden lg:inline-block px-3 py-1 rounded-full bg-dusty/20 text-espresso text-xs font-semibold"></span>
-
-        <!-- Tombol Keluar Akun / Logout -->
-        <button onclick="logoutUser()" title="Keluar Akun" class="px-3 py-1.5 rounded-xl bg-beige text-espresso text-xs font-semibold hover:bg-dustyDark hover:text-white transition">
-          Keluar
-        </button>
-
-        <button onclick="toggleCart(true)" class="relative p-2 rounded-full hover:bg-beige transition text-mocha">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
-          <span id="cartBadge" class="absolute -top-0.5 -right-0.5 bg-dustyDark text-white text-[11px] font-bold w-5 h-5 rounded-full flex items-center justify-center">0</span>
-        </button>
-      </div>
-    </div>
-  </header>
-
   <!-- VIEW 1: HOMEPAGE -->
   <main id="view-home" class="hidden">
     <!-- Hero Section -->
@@ -210,9 +166,10 @@
             <button onclick="switchView('catalog')" class="px-7 py-3.5 rounded-full bg-dustyDark text-white font-semibold text-sm hover:bg-espresso transition shadow-md">
               Belanja Sekarang
             </button>
-            <button onclick="scrollToCategories()" class="px-7 py-3.5 rounded-full bg-white text-espresso font-semibold text-sm border border-beige hover:border-dustyDark transition">
-              Lihat Kategori
-            </button>
+            <a href="https://wa.me/6283841612252?text=Halo%20Admin%20Lumina%20Scarf%2C%20saya%20ingin%20tanya%20dan%20pesan%20hijab" target="_blank" rel="noopener"
+              class="px-7 py-3.5 rounded-full bg-emerald-600 text-white font-semibold text-sm hover:bg-emerald-700 transition shadow-md">
+              Pesan via WhatsApp
+            </a>
           </div>
         </div>
         <div class="relative">
@@ -262,9 +219,10 @@
           <h3 class="font-serif text-3xl sm:text-4xl font-bold text-espresso">Beli 3 Hijab Segi Empat Hanya Rp40.000!</h3>
           <p class="text-sm text-mocha">Bebas pilih warna favoritmu untuk koleksi Katun Paris & Polycotton. Berlaku selama persediaan masih ada.</p>
         </div>
-        <button onclick="switchView('catalog')" class="px-7 py-3.5 rounded-full bg-espresso text-white text-sm font-semibold hover:bg-dustyDark transition shrink-0">
-          Klaim Penawaran
-        </button>
+        <a href="https://wa.me/6283841612252?text=Halo%20Admin%20Lumina%20Scarf%2C%20saya%20mau%20klaim%20Promo%20Bundling%203%20Hijab%20Segi%20Empat%20Rp40.000" target="_blank" rel="noopener"
+          class="px-7 py-3.5 rounded-full bg-espresso text-white text-sm font-semibold hover:bg-dustyDark transition shrink-0">
+          Klaim via WhatsApp
+        </a>
       </div>
     </section>
 
@@ -350,9 +308,7 @@
     </div>
 
     <!-- GRID KARTU PRODUK -->
-    <div id="catalogGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-      <!-- Data kartu produk akan dirender otomatis dari app.js -->
-    </div>
+    <div id="catalogGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
   </section>
 
   <!-- VIEW 3: DETAIL PRODUK -->
@@ -382,9 +338,13 @@
     <p class="text-mocha leading-relaxed">
       Lumina Scarf hadir dengan misi menghadirkan koleksi hijab berkualitas tinggi yang nyaman, modis, dan tetap terjangkau bagi perempuan remaja hingga dewasa di seluruh Indonesia. Dengan kurasi bahan terbaik mulai dari Voal Ultrafine, Ceruty Babydoll, hingga Jersey Premium, kami percaya setiap muslimah berhak tampil percaya diri setiap hari.
     </p>
-    <div class="bg-white p-6 rounded-2xl border border-beige text-left max-w-lg mx-auto space-y-2 text-sm">
+    <div class="bg-white p-6 rounded-2xl border border-beige text-left max-w-lg mx-auto space-y-3 text-sm">
       <p><strong>WhatsApp Admin:</strong> +62 838-4161-2252</p>
       <p><strong>Jam Operasional:</strong> Senin-Sabtu (09.00-20.00 WIB)</p>
+      <a href="https://wa.me/6283841612252?text=Halo%20Admin%20Lumina%20Scarf%2C%20saya%20ingin%20bertanya%20tentang%20produk%20hijab" target="_blank" rel="noopener"
+        class="inline-block w-full text-center py-3 rounded-xl bg-emerald-600 text-white font-semibold hover:bg-emerald-700 transition">
+        Chat & Pesan Langsung via WhatsApp
+      </a>
     </div>
   </section>
 
@@ -459,7 +419,7 @@
           </select>
           <input type="text" id="prodSubCategory" placeholder="Sub-kategori (mis: Segi Empat Voal)" required class="px-3 py-2 rounded-xl border border-beige" />
           <input type="text" id="prodColor" placeholder="Pilihan Warna (pisahkan koma)" required class="px-3 py-2 rounded-xl border border-beige" />
-          <input type="number" id="prodPrice" placeholder="Harga (20000 - 45000)" min="20000" max="45000" required class="px-3 py-2 rounded-xl border border-beige" />
+          <input type="number" id="prodPrice" placeholder="Harga (15000 - 45000)" min="15000" max="45000" required class="px-3 py-2 rounded-xl border border-beige" />
           <input type="number" id="prodStock" placeholder="Stok" min="0" required class="px-3 py-2 rounded-xl border border-beige" />
           <input type="text" id="prodImage" placeholder="URL Foto Produk" required class="px-3 py-2 rounded-xl border border-beige" />
           <select id="prodBadge" class="px-3 py-2 rounded-xl border border-beige bg-white">
@@ -527,92 +487,63 @@
     </div>
   </section>
 
-  <!-- DRAWER KERANJANG BELANJA & CHECKOUT -->
-  <div id="cartDrawer" class="fixed inset-0 z-50 hidden">
-    <div onclick="toggleCart(false)" class="absolute inset-0 bg-espresso/40 backdrop-blur-xs"></div>
-    <div class="absolute right-0 top-0 h-full w-full max-w-md bg-cream shadow-2xl flex flex-col">
-      <div class="p-5 border-b border-beige flex items-center justify-between bg-white">
-        <h3 class="font-serif text-2xl font-bold">Keranjang Belanja</h3>
-        <button onclick="toggleCart(false)" class="text-mocha hover:text-espresso text-xl">&times;</button>
+  <!-- DRAWER KERANJANG & CHECKOUT WHATSAPP -->
+  <div id="cartDrawer" class="fixed inset-0 z-50 hidden bg-espresso/50 backdrop-blur-xs flex justify-end">
+    <div class="w-full max-w-md bg-cream h-full flex flex-col justify-between p-6 overflow-y-auto shadow-2xl">
+      <div>
+        <div class="flex items-center justify-between pb-4 border-b border-beige">
+          <h3 class="font-serif text-2xl font-bold">Keranjang Belanja</h3>
+          <button onclick="toggleCart(false)" class="p-2 rounded-full hover:bg-beige text-mocha">✕</button>
+        </div>
+        <div id="cartItemsContainer" class="py-4 space-y-3 max-h-64 overflow-y-auto"></div>
       </div>
 
-      <div id="cartItemsContainer" class="flex-1 overflow-y-auto p-5 space-y-4"></div>
-
-      <div class="p-5 bg-white border-t border-beige space-y-4">
+      <form id="checkoutForm" onsubmit="submitCheckout(event)" class="pt-4 border-t border-beige space-y-3 text-sm">
         <div class="flex justify-between font-bold text-base">
           <span>Total Pembayaran</span>
           <span id="cartTotalAmount" class="text-dustyDark">Rp0</span>
         </div>
-
-        <form id="checkoutForm" onsubmit="submitCheckout(event)" class="space-y-2.5 text-xs">
-          <input type="text" id="buyerName" placeholder="Nama Lengkap Pembeli *" required class="w-full px-3 py-2 rounded-xl border border-beige" />
-          <input type="tel" id="buyerPhone" placeholder="No. WhatsApp Aktif (08xx) *" required class="w-full px-3 py-2 rounded-xl border border-beige" />
-          <textarea id="buyerAddress" placeholder="Alamat Lengkap Pengiriman *" rows="2" required class="w-full px-3 py-2 rounded-xl border border-beige"></textarea>
-          <select id="paymentMethod" class="w-full px-3 py-2 rounded-xl border border-beige bg-white">
-            <option value="Transfer Bank (BCA / Mandiri)">Transfer Bank (BCA / Mandiri)</option>
-            <option value="QRIS / E-Wallet (Dana / ShopeePay)">QRIS / E-Wallet (Dana / ShopeePay)</option>
-            <option value="COD (Bayar di Tempat)">COD (Bayar di Tempat)</option>
-          </select>
-          <input type="text" id="orderNotes" placeholder="Catatan pesanan (opsional)" class="w-full px-3 py-2 rounded-xl border border-beige" />
-          <button type="submit" class="w-full py-3 rounded-full bg-dustyDark text-white font-semibold text-sm hover:bg-espresso transition">
-            Checkout & Pesan via WhatsApp
-          </button>
-        </form>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL LOGIN ADMIN -->
-  <div id="adminLoginModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-espresso/50 p-4">
-    <div class="bg-white rounded-3xl p-7 max-w-sm w-full space-y-4">
-      <div class="flex justify-between items-center">
-        <h3 class="font-serif text-2xl font-bold">Login Admin</h3>
-        <button onclick="closeAdminModal()" class="text-xl text-mocha">&times;</button>
-      </div>
-      <p class="text-xs text-mocha">Gunakan akun demo: <strong>admin</strong> / <strong>lumina123</strong></p>
-      <form onsubmit="handleAdminLogin(event)" class="space-y-3 text-sm">
-        <input type="text" id="adminUser" placeholder="Username" required class="w-full px-3 py-2 rounded-xl border border-beige" />
-        <input type="password" id="adminPass" placeholder="Password" required class="w-full px-3 py-2 rounded-xl border border-beige" />
-        <button type="submit" class="w-full py-2.5 rounded-xl bg-dustyDark text-white font-semibold">Masuk Dashboard</button>
+        <input type="text" id="buyerName" placeholder="Nama Lengkap Penerima *" required class="w-full px-3.5 py-2 rounded-xl border border-beige bg-white" />
+        <input type="tel" id="buyerPhone" placeholder="No. WhatsApp Aktif *" required class="w-full px-3.5 py-2 rounded-xl border border-beige bg-white" />
+        <textarea id="buyerAddress" placeholder="Alamat Pengiriman Lengkap *" rows="2" required class="w-full px-3.5 py-2 rounded-xl border border-beige bg-white"></textarea>
+        <select id="paymentMethod" class="w-full px-3.5 py-2 rounded-xl border border-beige bg-white">
+          <option value="Transfer Bank (BCA / BRI / Mandiri)">Transfer Bank (BCA / BRI / Mandiri)</option>
+          <option value="QRIS / E-Wallet (Dana, GoPay, ShopeePay)">QRIS / E-Wallet (Dana, GoPay, ShopeePay)</option>
+          <option value="COD (Bayar di Tempat)">COD (Bayar di Tempat)</option>
+        </select>
+        <input type="text" id="orderNotes" placeholder="Catatan warna / pesan opsional" class="w-full px-3.5 py-2 rounded-xl border border-beige bg-white" />
+        <button type="submit" class="w-full py-3.5 rounded-2xl bg-emerald-600 text-white font-semibold hover:bg-emerald-700 transition shadow-md">
+          Checkout & Pesan via WhatsApp
+        </button>
       </form>
     </div>
   </div>
 
-  <!-- FOOTER -->
-  <footer class="bg-espresso text-beige mt-20">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 grid grid-cols-1 md:grid-cols-4 gap-8 text-sm">
-      <div>
-        <h4 class="font-serif text-2xl font-bold text-white">Lumina Scarf</h4>
-        <p class="text-xs text-beige/80 mt-2 leading-relaxed">Brand hijab modern minimalis dengan harga terjangkau untuk menemani langkah anggunmu setiap hari.</p>
+  <!-- MODAL LOGIN ADMIN TERPISAH -->
+  <div id="adminLoginModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-espresso/60 backdrop-blur-xs px-4">
+    <div class="bg-white rounded-3xl p-8 max-w-sm w-full border border-beige shadow-2xl space-y-4">
+      <div class="flex justify-between items-center">
+        <h3 class="font-serif text-2xl font-bold">Portal Admin</h3>
+        <button onclick="closeAdminModal()" class="text-mocha hover:text-espresso">✕</button>
       </div>
-      <div>
-        <h5 class="font-bold text-white mb-3">Navigasi</h5>
-        <ul class="space-y-2 text-xs text-beige/80">
-          <li><button onclick="switchView('home')">Beranda</button></li>
-          <li><button onclick="switchView('catalog')">Semua Produk</button></li>
-          <li><button onclick="switchView('history')">Cek Riwayat Pesanan</button></li>
-          <li><button onclick="switchView('about')">Tentang Kami</button></li>
-        </ul>
-      </div>
-      <div>
-        <h5 class="font-bold text-white mb-3">Kontak & Sosial Media</h5>
-        <ul class="space-y-2 text-xs text-beige/80">
-          <li>WhatsApp: +62 838-4161-2252</li>
-          <li>Instagram: @lumi_nascarf.id</li>
-          <li>TikTok: @luminascarf.official</li>
-        </ul>
-      </div>
-      <div>
-        <h5 class="font-bold text-white mb-3">Metode Pembayaran</h5>
-        <p class="text-xs text-beige/80">Transfer Bank BCA, Mandiri, BNI, QRIS, GoPay, Dana, ShopeePay, dan COD.</p>
-      </div>
+      <p class="text-xs text-mocha">Portal khusus pengelola toko. Masukkan username dan password admin.</p>
+      <form onsubmit="handleAdminLogin(event)" class="space-y-3 text-sm">
+        <input type="text" id="adminUser" placeholder="Username Admin" required class="w-full px-4 py-2.5 rounded-xl border border-beige" />
+        <input type="password" id="adminPass" placeholder="Password Admin" required class="w-full px-4 py-2.5 rounded-xl border border-beige" />
+        <button type="submit" class="w-full py-3 rounded-xl bg-espresso text-white font-semibold hover:bg-dustyDark transition">
+          Masuk Dashboard Admin
+        </button>
+      </form>
     </div>
-    <div class="border-t border-white/10 py-4 text-center text-xs text-beige/60">
-      &copy; 2026 Lumina Scarf. Hak Cipta Dilindungi.
-    </div>
-  </footer>
+  </div>
 
-  <!-- SCRIPT -->
+  <!-- TOMBOL FLOATING WHATSAPP LANGSUNG -->
+  <a href="https://wa.me/6283841612252" target="_blank" rel="noopener"
+    title="Pesan Langsung via WhatsApp"
+    class="fixed bottom-6 right-6 z-40 px-4 py-3 rounded-full bg-emerald-600 text-white text-xs font-semibold shadow-lg hover:bg-emerald-700 transition flex items-center gap-2">
+    <span>Chat WhatsApp</span>
+  </a>
+
   <script src="app.js"></script>
 </body>
 </html>
