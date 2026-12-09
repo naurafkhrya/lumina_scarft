@@ -29,84 +29,8 @@
 </head>
 <body class="bg-cream text-espresso font-sans antialiased">
 
-  <!-- VIEW 0: HALAMAN LOGIN & REGISTRASI KHUSUS PENGGUNA -->
-  <section id="view-auth" class="min-h-screen flex items-center justify-center bg-gradient-to-br from-beige via-cream to-dusty/20 px-4 py-12">
-    <div class="max-w-md w-full bg-white rounded-3xl p-8 border border-beige shadow-xl space-y-6">
-      <div class="text-center">
-        <span class="w-12 h-12 rounded-full bg-dusty text-white mx-auto flex items-center justify-center font-serif text-2xl font-bold mb-3">L</span>
-        <h1 class="font-serif text-3xl font-bold text-espresso">Lumina Scarf</h1>
-        <p class="text-xs text-mocha mt-1">Masuk ke akunmu atau daftar akun baru untuk berbelanja.</p>
-      </div>
-
-      <!-- Switch Tab Login / Daftar Akun Pengguna -->
-      <div class="grid grid-cols-2 bg-beige/70 p-1 rounded-2xl text-xs font-semibold">
-        <button type="button" id="authTab-login" onclick="switchAuthMode('login')"
-          class="py-2.5 rounded-xl bg-white text-espresso shadow-xs transition">
-          Masuk Akun
-        </button>
-        <button type="button" id="authTab-register" onclick="switchAuthMode('register')"
-          class="py-2.5 rounded-xl text-mocha hover:text-espresso transition">
-          Daftar Akun Baru
-        </button>
-      </div>
-
-      <!-- FORM LOGIN PENGGUNA -->
-      <form id="userLoginForm" onsubmit="handleUserLogin(event)" class="space-y-3.5 text-sm">
-        <div>
-          <label class="block text-xs font-semibold text-mocha mb-1">Email atau Username</label>
-          <input type="text" id="loginIdentifier" placeholder="contoh: nadya@email.com atau nadya" required
-            class="w-full px-4 py-2.5 rounded-xl border border-beige focus:outline-none focus:border-dustyDark" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-mocha mb-1">Password</label>
-          <input type="password" id="loginPassword" placeholder="Masukkan password" required
-            class="w-full px-4 py-2.5 rounded-xl border border-beige focus:outline-none focus:border-dustyDark" />
-        </div>
-        <button type="submit" class="w-full py-3.5 rounded-2xl bg-dustyDark text-white font-semibold text-sm hover:bg-espresso transition shadow-md">
-          Masuk ke Lumina Scarf
-        </button>
-      </form>
-
-      <!-- FORM REGISTRASI / DAFTAR AKUN PENGGUNA -->
-      <form id="userRegisterForm" onsubmit="handleUserRegister(event)" class="hidden space-y-3 text-sm">
-        <div>
-          <label class="block text-xs font-semibold text-mocha mb-1">Nama Lengkap *</label>
-          <input type="text" id="regName" placeholder="Nama lengkapmu" required
-            class="w-full px-4 py-2.5 rounded-xl border border-beige focus:outline-none focus:border-dustyDark" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-mocha mb-1">Username *</label>
-          <input type="text" id="regUsername" placeholder="Username unik (tanpa spasi)" required
-            class="w-full px-4 py-2.5 rounded-xl border border-beige focus:outline-none focus:border-dustyDark" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-mocha mb-1">Email *</label>
-          <input type="email" id="regEmail" placeholder="nama@email.com" required
-            class="w-full px-4 py-2.5 rounded-xl border border-beige focus:outline-none focus:border-dustyDark" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-mocha mb-1">No. WhatsApp</label>
-          <input type="tel" id="regPhone" placeholder="08xxxxxxxxxx"
-            class="w-full px-4 py-2.5 rounded-xl border border-beige focus:outline-none focus:border-dustyDark" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-mocha mb-1">Password (min. 6 karakter) *</label>
-          <input type="password" id="regPassword" minlength="6" placeholder="Buat password" required
-            class="w-full px-4 py-2.5 rounded-xl border border-beige focus:outline-none focus:border-dustyDark" />
-        </div>
-        <button type="submit" class="w-full py-3.5 rounded-2xl bg-espresso text-white font-semibold text-sm hover:bg-dustyDark transition shadow-md">
-          Daftar & Buat Akun
-        </button>
-      </form>
-
-      <p class="text-[11px] text-mocha/70 text-center pt-3 border-t border-beige">
-        &copy; 2026 Lumina Scarf. Hak Cipta Dilindungi.
-      </p>
-    </div>
-  </section>
-
   <!-- NAVBAR UTAMA -->
-  <header id="mainHeader" class="sticky top-0 z-40 bg-cream/95 backdrop-blur border-b border-beige hidden">
+  <header id="mainHeader" class="sticky top-0 z-40 bg-cream/95 backdrop-blur border-b border-beige">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
       <a href="#" onclick="switchView('home')" class="flex items-center gap-2">
         <span class="w-9 h-9 rounded-full bg-dusty text-white flex items-center justify-center font-serif text-xl font-bold">L</span>
@@ -135,10 +59,6 @@
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
         </button>
 
-        <button onclick="logoutUser()" title="Keluar Akun" class="px-3 py-1.5 rounded-xl bg-beige text-espresso text-xs font-semibold hover:bg-dustyDark hover:text-white transition">
-          Keluar
-        </button>
-
         <button onclick="toggleCart(true)" class="relative p-2 rounded-full hover:bg-beige transition text-mocha">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
           <span id="cartBadge" class="absolute -top-0.5 -right-0.5 bg-dustyDark text-white text-[11px] font-bold w-5 h-5 rounded-full flex items-center justify-center">0</span>
@@ -148,7 +68,7 @@
   </header>
 
   <!-- VIEW 1: HOMEPAGE -->
-  <main id="view-home" class="hidden">
+  <main id="view-home">
     <!-- Hero Section -->
     <section class="relative bg-gradient-to-r from-beige via-cream to-dusty/20 overflow-hidden">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 lg:py-20 grid lg:grid-cols-2 gap-10 items-center">
@@ -536,13 +456,6 @@
       </form>
     </div>
   </div>
-
-  <!-- TOMBOL FLOATING WHATSAPP LANGSUNG -->
-  <a href="https://wa.me/6283841612252" target="_blank" rel="noopener"
-    title="Pesan Langsung via WhatsApp"
-    class="fixed bottom-6 right-6 z-40 px-4 py-3 rounded-full bg-emerald-600 text-white text-xs font-semibold shadow-lg hover:bg-emerald-700 transition flex items-center gap-2">
-    <span>Chat WhatsApp</span>
-  </a>
 
   <script src="app.js"></script>
 </body>

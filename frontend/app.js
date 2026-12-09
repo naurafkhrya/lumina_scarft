@@ -1,7 +1,7 @@
 const API_URL = 'http://localhost:3000/api';
 const ADMIN_WA_NUMBER = '6283841612252';
 
-// Konfigurasi akun admin terpisah (tidak dicampur dengan daftar pengguna biasa)
+// Konfigurasi akun admin terpisah
 const ADMIN_CREDENTIALS = {
   username: 'admin',
   password: 'lumina123',
@@ -27,30 +27,24 @@ let products = JSON.parse(localStorage.getItem('lumina_products')) || [...DEFAUL
 let orders = JSON.parse(localStorage.getItem('lumina_orders')) || [];
 let expenses = JSON.parse(localStorage.getItem('lumina_expenses')) || [];
 let cart = JSON.parse(localStorage.getItem('lumina_cart')) || [];
-let users = JSON.parse(localStorage.getItem('lumina_users')) || [];
-let currentUser = JSON.parse(sessionStorage.getItem('lumina_current_user')) || null;
-let currentRole = sessionStorage.getItem('lumina_role') || null; // 'user' | 'admin' | null
+let currentRole = sessionStorage.getItem('lumina_role') || 'visitor'; // 'visitor' | 'admin'
 let isAdminLoggedIn = sessionStorage.getItem('lumina_admin') === 'true';
-let isUserLoggedIn = Boolean(currentUser);
 
 // Format Rupiah
 function formatRupiah(num) {
   return 'Rp' + Number(num).toLocaleString('id-ID');
 }
 
-// Inisialisasi Aplikasi
+// Inisialisasi Aplikasi (langsung tampilkan navbar utama & halaman home)
 document.addEventListener('DOMContentLoaded', () => {
   fetchAllData();
   updateCartUI();
   updateActiveUserUI();
 
-  // Pengaturan Tampilan Awal Berdasarkan Peran Sesi
   if (isAdminLoggedIn && currentRole === 'admin') {
     switchView('admin');
-  } else if (isUserLoggedIn && currentUser && currentRole === 'user') {
-    switchView('home');
   } else {
-    switchView('auth');
+    switchView('home');
   }
 });
 
@@ -65,135 +59,20 @@ function fetchAllData() {
   if (isAdminLoggedIn) renderAdminDashboard();
 }
 
-// ==================== REGISTRASI & LOGIN AKUN PENGGUNA ====================
-function switchAuthMode(mode) {
-  const loginForm = document.getElementById('userLoginForm');
-  const regForm = document.getElementById('userRegisterForm');
-  const tabLogin = document.getElementById('authTab-login');
-  const tabReg = document.getElementById('authTab-register');
-
-  if (mode === 'register') {
-    loginForm?.classList.add('hidden');
-    regForm?.classList.remove('hidden');
-    tabReg?.classList.add('bg-white', 'text-espresso', 'shadow-xs');
-    tabReg?.classList.remove('text-mocha');
-    tabLogin?.classList.remove('bg-white', 'text-espresso', 'shadow-xs');
-    tabLogin?.classList.add('text-mocha');
-  } else {
-    regForm?.classList.add('hidden');
-    loginForm?.classList.remove('hidden');
-    tabLogin?.classList.add('bg-white', 'text-espresso', 'shadow-xs');
-    tabLogin?.classList.remove('text-mocha');
-    tabReg?.classList.remove('bg-white', 'text-espresso', 'shadow-xs');
-    tabReg?.classList.add('text-mocha');
-  }
-}
-
-function handleUserRegister(e) {
-  e.preventDefault();
-  const name = document.getElementById('regName').value.trim();
-  const username = document.getElementById('regUsername').value.trim().toLowerCase();
-  const email = document.getElementById('regEmail').value.trim().toLowerCase();
-  const phone = document.getElementById('regPhone').value.trim();
-  const password = document.getElementById('regPassword').value;
-
-  if (username === ADMIN_CREDENTIALS.username.toLowerCase()) {
-    return alert('Username ini khusus untuk admin. Silakan pilih username lain.');
-  }
-
-  const isDuplicate = users.some(u => u.username === username || u.email === email);
-  if (isDuplicate) {
-    return alert('Username atau email sudah terdaftar! Silakan gunakan yang lain atau masuk ke akun Anda.');
-  }
-
-  const newUser = {
-    id: Date.now(),
-    name,
-    username,
-    email,
-    phone,
-    password,
-    role: 'user'
-  };
-
-  users.push(newUser);
-  localStorage.setItem('lumina_users', JSON.stringify(users));
-
-  alert('Pendaftaran akun berhasil! Silakan login menggunakan email/username dan password Anda.');
-  document.getElementById('userRegisterForm').reset();
-  document.getElementById('loginIdentifier').value = email;
-  switchAuthMode('login');
-}
-
-function handleUserLogin(e) {
-  e.preventDefault();
-  const identifier = document.getElementById('loginIdentifier').value.trim().toLowerCase();
-  const password = document.getElementById('loginPassword').value;
-
-  if (identifier === ADMIN_CREDENTIALS.username.toLowerCase()) {
-    return alert('Akun admin tidak masuk melalui halaman login pengguna.');
-  }
-
-  const matchedUser = users.find(
-    u =>
-      (u.email.toLowerCase() === identifier || u.username.toLowerCase() === identifier) &&
-      u.password === password &&
-      (u.role === 'user' || !u.role)
-  );
-
-  if (!matchedUser) {
-    return alert('Akun tidak ditemukan atau password salah! Jika belum punya akun, klik "Daftar Akun Baru".');
-  }
-
-  isAdminLoggedIn = false;
-  sessionStorage.removeItem('lumina_admin');
-
-  currentUser = {
-    id: matchedUser.id,
-    name: matchedUser.name,
-    username: matchedUser.username,
-    email: matchedUser.email,
-    phone: matchedUser.phone || '',
-    role: 'user'
-  };
-  currentRole = 'user';
-  isUserLoggedIn = true;
-
-  sessionStorage.setItem('lumina_role', 'user');
-  sessionStorage.setItem('lumina_current_user', JSON.stringify(currentUser));
-
-  document.getElementById('userLoginForm').reset();
-  updateActiveUserUI();
-  renderOrderHistory();
-  switchView('home');
-}
-
 function updateActiveUserUI() {
   const badge = document.getElementById('activeUserBadge');
-  if (badge) {
-    if (currentUser && currentRole === 'user') {
-      badge.innerText = `Hai, ${currentUser.name}`;
-      badge.classList.remove('hidden');
-    } else if (isAdminLoggedIn && currentRole === 'admin') {
-      badge.innerText = 'Mode Admin';
-      badge.classList.remove('hidden');
-    } else {
-      badge.innerText = '';
-      badge.classList.add('hidden');
-    }
-  }
+  if (!badge) return;
 
-  const buyerNameInput = document.getElementById('buyerName');
-  const buyerPhoneInput = document.getElementById('buyerPhone');
-  if (currentUser && buyerNameInput && !buyerNameInput.value) {
-    buyerNameInput.value = currentUser.name;
-  }
-  if (currentUser && currentUser.phone && buyerPhoneInput && !buyerPhoneInput.value) {
-    buyerPhoneInput.value = currentUser.phone;
+  if (isAdminLoggedIn && currentRole === 'admin') {
+    badge.innerText = 'Mode Admin';
+    badge.classList.remove('hidden');
+  } else {
+    badge.innerText = '';
+    badge.classList.add('hidden');
   }
 }
 
-// Navigasi Halaman
+// Navigasi Halaman (navbar utama selalu tampil)
 function switchView(viewName) {
   if (viewName === 'admin' && !isAdminLoggedIn) {
     alert('Akses ditolak. Silakan login melalui portal admin terlebih dahulu.');
@@ -201,7 +80,7 @@ function switchView(viewName) {
     return;
   }
 
-  ['auth', 'home', 'catalog', 'detail', 'history', 'about', 'admin'].forEach(v => {
+  ['home', 'catalog', 'detail', 'history', 'about', 'admin'].forEach(v => {
     const viewEl = document.getElementById(`view-${v}`);
     if (viewEl) viewEl.classList.add('hidden');
   });
@@ -209,10 +88,9 @@ function switchView(viewName) {
   const targetView = document.getElementById(`view-${viewName}`);
   if (targetView) targetView.classList.remove('hidden');
 
-  // Sembunyikan atau tampilkan Header Navbar Utama
   const mainHeader = document.getElementById('mainHeader');
   if (mainHeader) {
-    mainHeader.classList.toggle('hidden', viewName === 'auth');
+    mainHeader.classList.remove('hidden');
   }
 
   window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -464,24 +342,18 @@ function toggleCart(show) {
   if (drawer) drawer.classList.toggle('hidden', !show);
 }
 
-function buildWhatsAppOrderUrl() {
-  const buyerName = (document.getElementById('buyerName')?.value || '').trim();
-  const phone = (document.getElementById('buyerPhone')?.value || '').trim();
-  const address = (document.getElementById('buyerAddress')?.value || '').trim();
-  const paymentMethod = document.getElementById('paymentMethod')?.value || '-';
-  const notes = (document.getElementById('orderNotes')?.value || '').trim();
-  const totalAmount = cart.reduce((sum, i) => sum + i.price * i.qty, 0);
-
-  const itemLines = cart.length
-    ? cart.map(i => `- ${i.name} (${i.selectedColor}) x${i.qty} = ${formatRupiah(i.price * i.qty)}`).join('\n')
-    : '- (Belum ada item di keranjang)';
+function buildWhatsAppOrderUrl(orderCode, buyerName, phone, address, paymentMethod, notes, totalAmount, itemsList) {
+  const itemLines = (itemsList && itemsList.length ? itemsList : cart)
+    .map(i => `- ${i.name || i.product_name} (${i.selectedColor || i.selected_color}) x${i.qty || i.quantity} = ${formatRupiah((i.price || 0) * (i.qty || i.quantity))}`)
+    .join('\n');
 
   const text =
     `Halo Admin *Lumina Scarf*, saya ingin memesan:\n\n` +
+    (orderCode ? `*Kode:* ${orderCode}\n` : '') +
     (buyerName ? `*Nama:* ${buyerName}\n` : '') +
     (phone ? `*No. WA:* ${phone}\n` : '') +
     (address ? `*Alamat:* ${address}\n` : '') +
-    `*Pembayaran:* ${paymentMethod}\n` +
+    (paymentMethod ? `*Pembayaran:* ${paymentMethod}\n` : '') +
     (notes ? `*Catatan:* ${notes}\n` : '') +
     `\n*Detail Produk:*\n${itemLines}\n\n` +
     `*Total Bayar:* ${formatRupiah(totalAmount)}`;
@@ -489,9 +361,9 @@ function buildWhatsAppOrderUrl() {
   return `https://wa.me/${ADMIN_WA_NUMBER}?text=${encodeURIComponent(text)}`;
 }
 
-function syncWhatsAppCheckoutLink(e) {
+function submitCheckout(e) {
+  e.preventDefault();
   if (!cart.length) {
-    if (e) e.preventDefault();
     alert('Keranjang belanja masih kosong!');
     return;
   }
@@ -499,27 +371,21 @@ function syncWhatsAppCheckoutLink(e) {
   const buyerName = (document.getElementById('buyerName')?.value || '').trim();
   const phone = (document.getElementById('buyerPhone')?.value || '').trim();
   const address = (document.getElementById('buyerAddress')?.value || '').trim();
+  const paymentMethod = document.getElementById('paymentMethod')?.value || '-';
+  const notes = (document.getElementById('orderNotes')?.value || '').trim();
 
   if (!buyerName || !phone || !address) {
-    if (e) e.preventDefault();
     alert('Lengkapi Nama, No. WhatsApp, dan Alamat Pengiriman terlebih dahulu.');
     return;
   }
 
   const orderCode = 'LMN-' + Date.now().toString().slice(-6);
-  const paymentMethod = document.getElementById('paymentMethod')?.value || '-';
-  const notes = (document.getElementById('orderNotes')?.value || '').trim();
   const totalAmount = cart.reduce((sum, i) => sum + i.price * i.qty, 0);
+  const snapshotItems = [...cart];
 
-  const waUrl = buildWhatsAppOrderUrl();
-  const linkEl = document.getElementById('directWaLink');
-  if (linkEl) linkEl.href = waUrl;
-
-  // Simpan riwayat lokal di browser (tanpa backend)
   const newOrder = {
     id: Date.now(),
     order_code: orderCode,
-    user_email: currentUser ? currentUser.email : null,
     buyer_name: buyerName,
     phone,
     address,
@@ -527,7 +393,7 @@ function syncWhatsAppCheckoutLink(e) {
     notes,
     total_amount: totalAmount,
     status: 'Menunggu Konfirmasi WA',
-    items: cart.map(i => ({
+    items: snapshotItems.map(i => ({
       product_name: i.name,
       selected_color: i.selectedColor,
       quantity: i.qty,
@@ -538,20 +404,16 @@ function syncWhatsAppCheckoutLink(e) {
   orders.unshift(newOrder);
   localStorage.setItem('lumina_orders', JSON.stringify(orders));
 
+  const waUrl = buildWhatsAppOrderUrl(orderCode, buyerName, phone, address, paymentMethod, notes, totalAmount, snapshotItems);
+
   cart = [];
   saveCart();
   toggleCart(false);
   document.getElementById('checkoutForm')?.reset();
-  updateActiveUserUI();
   renderOrderHistory();
-}
+  if (isAdminLoggedIn) renderAdminDashboard();
 
-function submitCheckout(e) {
-  e.preventDefault();
-  syncWhatsAppCheckoutLink(null);
-  if (!cart.length && orders.length) {
-    window.open(buildWhatsAppOrderUrl(), '_blank', 'noopener');
-  }
+  window.open(waUrl, '_blank', 'noopener');
 }
 
 // ==================== RIWAYAT PESANAN ====================
@@ -559,19 +421,12 @@ function renderOrderHistory() {
   const container = document.getElementById('orderHistoryList');
   if (!container) return;
 
-  const userOrders = currentUser
-    ? orders.filter(o =>
-        (o.user_email && o.user_email.toLowerCase() === currentUser.email.toLowerCase()) ||
-        (o.buyer_name && o.buyer_name.toLowerCase() === currentUser.name.toLowerCase())
-      )
-    : orders;
-
-  if (!userOrders.length) {
-    container.innerHTML = `<p class="text-sm text-mocha">Belum ada riwayat transaksi untuk akun ini.</p>`;
+  if (!orders.length) {
+    container.innerHTML = `<p class="text-sm text-mocha">Belum ada riwayat transaksi.</p>`;
     return;
   }
 
-  container.innerHTML = userOrders.map(o => `
+  container.innerHTML = orders.map(o => `
     <div class="bg-white p-5 rounded-2xl border border-beige flex flex-col sm:flex-row justify-between gap-4">
       <div class="space-y-1">
         <div class="flex items-center gap-2">
@@ -616,18 +471,7 @@ function handleAdminLogin(e) {
   const u = document.getElementById('adminUser').value.trim();
   const p = document.getElementById('adminPass').value;
 
-  const isNormalUser = users.some(
-    usr => usr.username.toLowerCase() === u.toLowerCase() || usr.email.toLowerCase() === u.toLowerCase()
-  );
-  if (isNormalUser && u.toLowerCase() !== ADMIN_CREDENTIALS.username.toLowerCase()) {
-    return alert('Akun ini adalah akun pengguna biasa, bukan akun admin.');
-  }
-
   if (u === ADMIN_CREDENTIALS.username && p === ADMIN_CREDENTIALS.password) {
-    currentUser = null;
-    isUserLoggedIn = false;
-    sessionStorage.removeItem('lumina_current_user');
-
     isAdminLoggedIn = true;
     currentRole = 'admin';
     sessionStorage.setItem('lumina_admin', 'true');
@@ -646,25 +490,11 @@ function handleAdminLogin(e) {
 
 function logoutAdmin() {
   isAdminLoggedIn = false;
-  currentRole = null;
+  currentRole = 'visitor';
   sessionStorage.removeItem('lumina_admin');
-  sessionStorage.removeItem('lumina_role');
+  sessionStorage.setItem('lumina_role', 'visitor');
   updateActiveUserUI();
-  switchView('auth');
-}
-
-// Tombol Keluar Akun Pengguna / User
-function logoutUser() {
-  currentUser = null;
-  currentRole = null;
-  isUserLoggedIn = false;
-  isAdminLoggedIn = false;
-  sessionStorage.removeItem('lumina_current_user');
-  sessionStorage.removeItem('lumina_admin');
-  sessionStorage.removeItem('lumina_role');
-  updateActiveUserUI();
-  switchAuthMode('login');
-  switchView('auth');
+  switchView('home');
 }
 
 function switchAdminTab(tab) {
@@ -721,6 +551,34 @@ function renderAdminDashboard() {
       </tr>
     `).join('');
   }
+
+  const productsTable = document.getElementById('adminProductsTable');
+  if (productsTable) {
+    productsTable.innerHTML = products.map(p => `
+      <tr>
+        <td class="p-4 font-semibold">${p.name}</td>
+        <td class="p-4 text-xs">${p.category} (${p.sub_category})</td>
+        <td class="p-4 font-bold">${formatRupiah(p.price)}</td>
+        <td class="p-4">${p.stock} pcs</td>
+        <td class="p-4 space-x-2 text-xs">
+          <button onclick="editProduct(${p.id})" class="text-blue-600 font-semibold">Edit</button>
+          <button onclick="deleteProduct(${p.id})" class="text-rose-600 font-semibold">Hapus</button>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  const expensesTable = document.getElementById('adminExpensesTable');
+  if (expensesTable) {
+    expensesTable.innerHTML = expenses.map(ex => `
+      <tr>
+        <td class="p-4 text-xs">${(ex.expense_date || '').slice(0, 10)}</td>
+        <td class="p-4 font-semibold">${ex.title}<br><span class="text-xs font-normal text-mocha">${ex.notes || ''}</span></td>
+        <td class="p-4 text-xs">${ex.category}</td>
+        <td class="p-4 font-bold text-rose-600">${formatRupiah(ex.amount)}</td>
+      </tr>
+    `).join('');
+  }
 }
 
 function updateOrderStatus(id, status) {
@@ -729,5 +587,85 @@ function updateOrderStatus(id, status) {
     target.status = status;
     localStorage.setItem('lumina_orders', JSON.stringify(orders));
   }
+  fetchAllData();
+}
+
+function editProduct(id) {
+  const p = products.find(item => item.id === id);
+  if (!p) return;
+  document.getElementById('productFormTitle').innerText = 'Edit Produk: ' + p.name;
+  document.getElementById('prodId').value = p.id;
+  document.getElementById('prodName').value = p.name;
+  document.getElementById('prodCategory').value = p.category;
+  document.getElementById('prodSubCategory').value = p.sub_category;
+  document.getElementById('prodColor').value = p.color;
+  document.getElementById('prodPrice').value = p.price;
+  document.getElementById('prodStock').value = p.stock;
+  document.getElementById('prodImage').value = p.image_url;
+  document.getElementById('prodBadge').value = p.badge || '';
+  document.getElementById('prodDesc').value = p.description || '';
+}
+
+function resetProductForm() {
+  document.getElementById('productFormTitle').innerText = 'Tambah Produk Baru';
+  document.getElementById('adminProductForm').reset();
+  document.getElementById('prodId').value = '';
+}
+
+function saveProduct(e) {
+  e.preventDefault();
+  const idVal = document.getElementById('prodId').value;
+  const payload = {
+    id: idVal ? Number(idVal) : Date.now(),
+    name: document.getElementById('prodName').value,
+    category: document.getElementById('prodCategory').value,
+    sub_category: document.getElementById('prodSubCategory').value,
+    color: document.getElementById('prodColor').value,
+    price: Number(document.getElementById('prodPrice').value),
+    stock: Number(document.getElementById('prodStock').value),
+    image_url: document.getElementById('prodImage').value,
+    badge: document.getElementById('prodBadge').value || null,
+    description: document.getElementById('prodDesc').value,
+    rating: 4.9,
+    sold_count: 0
+  };
+
+  if (idVal) {
+    const idx = products.findIndex(p => p.id === Number(idVal));
+    if (idx !== -1) {
+      payload.rating = products[idx].rating;
+      payload.sold_count = products[idx].sold_count;
+      products[idx] = payload;
+    }
+  } else {
+    products.push(payload);
+  }
+
+  localStorage.setItem('lumina_products', JSON.stringify(products));
+  resetProductForm();
+  fetchAllData();
+}
+
+function deleteProduct(id) {
+  if (!confirm('Hapus produk ini?')) return;
+  products = products.filter(p => p.id !== id);
+  localStorage.setItem('lumina_products', JSON.stringify(products));
+  fetchAllData();
+}
+
+function saveExpense(e) {
+  e.preventDefault();
+  const payload = {
+    id: Date.now(),
+    title: document.getElementById('expTitle').value,
+    category: document.getElementById('expCategory').value,
+    amount: Number(document.getElementById('expAmount').value),
+    expense_date: document.getElementById('expDate').value,
+    notes: document.getElementById('expNotes').value
+  };
+
+  expenses.unshift(payload);
+  localStorage.setItem('lumina_expenses', JSON.stringify(expenses));
+  e.target.reset();
   fetchAllData();
 }
