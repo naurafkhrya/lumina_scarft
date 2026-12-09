@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lumina Scarf — Hijab Modern, Elegan & Terjangkau</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: '#FAF7F2',
+            beige: '#EFE8DD',
+            dusty: '#D8A7B1',
+            dustyDark: '#B97A87',
+            mocha: '#6D584F',
+            espresso: '#3B2F2A'
+          },
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-cream text-espresso font-sans antialiased">
+
+  <!-- VIEW 0: HALAMAN LOGIN & REGISTRASI KHUSUS PENGGUNA -->
+  <section id="view-auth" class="min-h-screen flex items-center justify-center bg-gradient-to-br from-beige via-cream to-dusty/20 px-4 py-12">
+    <div class="max-w-md w-full bg-white rounded-3xl p-8 border border-beige shadow-xl space-y-6">
+      <div class="text-center">
+        <span class="w-12 h-12 rounded-full bg-dusty text-white mx-auto flex items-center justify-center font-serif text-2xl font-bold mb-3">L</span>
+        <h1 class="font-serif text-3xl font-bold text-espresso">Lumina Scarf</h1>
+        <p class="text-xs text-mocha mt-1">Masuk ke akunmu atau daftar akun baru untuk berbelanja.</p>
+      </div>
+
+      <!-- Switch Tab Login / Daftar Akun Pengguna -->
+      <div class="grid grid-cols-2 bg-beige/70 p-1 rounded-2xl text-xs font-semibold">
+        <button type="button" id="authTab-login" onclick="switchAuthMode('login')"
+          class="py-2.5 rounded-xl bg-white text-espresso shadow-xs transition">
+          Masuk Akun
+        </button>
+        <button type="button" id="authTab-register" onclick="switchAuthMode('register')"
+          class="py-2.5 rounded-xl text-mocha hover:text-espresso transition">
+          Daftar Akun Baru
+        </button>
+      </div>
+
+      <!-- FORM LOGIN PENGGUNA -->
+      <form id="userLoginForm" onsubmit="handleUserLogin(event)" class="space-y-3.5 text-sm">
+        <div>
+          <label class="block text-xs font-semibold text-mocha mb-1">Email atau Username</label>
+          <input type="text" id="loginIdentifier" placeholder="contoh: nadya@email.com atau nadya" required
+            class="w-full px-4 py-2.5 rounded-xl border border-beige focus:outline-none focus:border-dustyDark" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-mocha mb-1">Password</label>
+          <input type="password" id="loginPassword" placeholder="Masukkan password" required
+            class="w-full px-4 py-2.5 rounded-xl border border-beige focus:outline-none focus:border-dustyDark" />
+        </div>
+        <button type="submit" class="w-full py-3.5 rounded-2xl bg-dustyDark text-white font-semibold text-sm hover:bg-espresso transition shadow-md">
+          Masuk ke Lumina Scarf
+        </button>
+      </form>
+
+      <!-- FORM REGISTRASI / DAFTAR AKUN PENGGUNA -->
+      <form id="userRegisterForm" onsubmit="handleUserRegister(event)" class="hidden space-y-3 text-sm">
+        <div>
+          <label class="block text-xs font-semibold text-mocha mb-1">Nama Lengkap *</label>
+          <input type="text" id="regName" placeholder="Nama lengkapmu" required
+            class="w-full px-4 py-2.5 rounded-xl border border-beige focus:outline-none focus:border-dustyDark" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-mocha mb-1">Username *</label>
+          <input type="text" id="regUsername" placeholder="Username unik (tanpa spasi)" required
+            class="w-full px-4 py-2.5 rounded-xl border border-beige focus:outline-none focus:border-dustyDark" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-mocha mb-1">Email *</label>
+          <input type="email" id="regEmail" placeholder="nama@email.com" required
+            class="w-full px-4 py-2.5 rounded-xl border border-beige focus:outline-none focus:border-dustyDark" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-mocha mb-1">No. WhatsApp</label>
+          <input type="tel" id="regPhone" placeholder="08xxxxxxxxxx"
+            class="w-full px-4 py-2.5 rounded-xl border border-beige focus:outline-none focus:border-dustyDark" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-mocha mb-1">Password (min. 6 karakter) *</label>
+          <input type="password" id="regPassword" minlength="6" placeholder="Buat password" required
+            class="w-full px-4 py-2.5 rounded-xl border border-beige focus:outline-none focus:border-dustyDark" />
+        </div>
+        <button type="submit" class="w-full py-3.5 rounded-2xl bg-espresso text-white font-semibold text-sm hover:bg-dustyDark transition shadow-md">
+          Daftar & Buat Akun
+        </button>
+      </form>
+
+      <p class="text-[11px] text-mocha/70 text-center pt-3 border-t border-beige">
+        &copy; 2026 Lumina Scarf. Hak Cipta Dilindungi.
+      </p>
+    </div>
+  </section>
+
+  <!-- NAVBAR UTAMA -->
+  <header id="mainHeader" class="sticky top-0 z-40 bg-cream/95 backdrop-blur border-b border-beige hidden">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
+      <a href="#" onclick="switchView('home')" class="flex items-center gap-2">
+        <span class="w-9 h-9 rounded-full bg-dusty text-white flex items-center justify-center font-serif text-xl font-bold">L</span>
+        <span class="font-serif text-2xl font-bold tracking-wide text-espresso">Lumina <span class="text-dustyDark">Scarf</span></span>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-mocha">
+        <button onclick="switchView('home')" class="hover:text-dustyDark transition">Home</button>
+        <button onclick="switchView('catalog')" class="hover:text-dustyDark transition">Produk</button>
+        <button onclick="scrollToCategories()" class="hover:text-dustyDark transition">Kategori</button>
+        <button onclick="switchView('about')" class="hover:text-dustyDark transition">Tentang Kami</button>
+        <button onclick="switchView('history')" class="hover:text-dustyDark transition">Riwayat Pesanan</button>
+      </nav>
+
+      <div class="flex items-center gap-3">
+        <div class="relative hidden sm:block">
+          <input type="text" id="navSearch" placeholder="Cari hijab..." oninput="handleNavSearch(this.value)"
+            class="pl-9 pr-3 py-1.5 text-sm rounded-full bg-white border border-beige focus:outline-none focus:border-dusty w-44 lg:w-56" />
+          <svg class="w-4 h-4 text-mocha absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/></svg>
+        </div>
+
+        <span id="activeUserBadge" class="hidden lg:inline-block px-3 py-1 rounded-full bg-dusty/20 text-espresso text-xs font-semibold"></span>
+
+        <!-- Ikon Kunci / Portal Login Admin Terpisah -->
+        <button onclick="openAdminModal()" title="Login Admin Terpisah" class="p-2 rounded-full hover:bg-beige transition text-mocha">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+        </button>
+
+        <button onclick="logoutUser()" title="Keluar Akun" class="px-3 py-1.5 rounded-xl bg-beige text-espresso text-xs font-semibold hover:bg-dustyDark hover:text-white transition">
+          Keluar
+        </button>
+
+        <button onclick="toggleCart(true)" class="relative p-2 rounded-full hover:bg-beige transition text-mocha">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+          <span id="cartBadge" class="absolute -top-0.5 -right-0.5 bg-dustyDark text-white text-[11px] font-bold w-5 h-5 rounded-full flex items-center justify-center">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+      <p class="text-[11px] text-mocha/70 text-center pt-3 border-t border-beige">
+        &copy; 2026 Lumina Scarf. Hak Cipta Dilindungi.
+      </p>
+    </div>
+  </section>
+
+  <!-- NAVBAR UTAMA (Disembunyikan saat di view-auth) -->
+  <header id="mainHeader" class="sticky top-0 z-40 bg-cream/95 backdrop-blur border-b border-beige hidden">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
+      <a href="#" onclick="switchView('home')" class="flex items-center gap-2">
+        <span class="w-9 h-9 rounded-full bg-dusty text-white flex items-center justify-center font-serif text-xl font-bold">L</span>
+        <span class="font-serif text-2xl font-bold tracking-wide text-espresso">Lumina <span class="text-dustyDark">Scarf</span></span>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-mocha">
+        <button onclick="switchView('home')" class="hover:text-dustyDark transition">Home</button>
+        <button onclick="switchView('catalog')" class="hover:text-dustyDark transition">Produk</button>
+        <button onclick="scrollToCategories()" class="hover:text-dustyDark transition">Kategori</button>
+        <button onclick="switchView('about')" class="hover:text-dustyDark transition">Tentang Kami</button>
+        <button onclick="switchView('history')" class="hover:text-dustyDark transition">Riwayat Pesanan</button>
+      </nav>
+
+      <div class="flex items-center gap-3">
+        <div class="relative hidden sm:block">
+          <input type="text" id="navSearch" placeholder="Cari hijab..." oninput="handleNavSearch(this.value)"
+            class="pl-9 pr-3 py-1.5 text-sm rounded-full bg-white border border-beige focus:outline-none focus:border-dusty w-44 lg:w-56" />
+          <svg class="w-4 h-4 text-mocha absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/></svg>
+        </div>
+
+       <span id="activeUserBadge" class="hidden lg:inline-block px-3 py-1 rounded-full bg-dusty/20 text-espresso text-xs font-semibold"></span>
+
+        <!-- Tombol Keluar Akun / Logout -->
+        <button onclick="logoutUser()" title="Keluar Akun" class="px-3 py-1.5 rounded-xl bg-beige text-espresso text-xs font-semibold hover:bg-dustyDark hover:text-white transition">
+          Keluar
+        </button>
+
+        <button onclick="toggleCart(true)" class="relative p-2 rounded-full hover:bg-beige transition text-mocha">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+          <span id="cartBadge" class="absolute -top-0.5 -right-0.5 bg-dustyDark text-white text-[11px] font-bold w-5 h-5 rounded-full flex items-center justify-center">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- VIEW 1: HOMEPAGE -->
+  <main id="view-home" class="hidden">
+    <!-- Hero Section -->
+    <section class="relative bg-gradient-to-r from-beige via-cream to-dusty/20 overflow-hidden">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 lg:py-20 grid lg:grid-cols-2 gap-10 items-center">
+        <div class="space-y-6">
+          <span class="inline-block px-4 py-1.5 rounded-full bg-white text-dustyDark text-xs font-semibold tracking-wider uppercase shadow-sm">
+            Koleksi Hijab Harian Rp20.000 – Rp45.000
+          </span>
+          <h1 class="font-serif text-4xl sm:text-5xl lg:text-6xl font-bold leading-tight text-espresso">
+            Temukan Hijab Favoritmu, Tampil Cantik Setiap Hari
+          </h1>
+          <p class="text-mocha text-base sm:text-lg max-w-xl leading-relaxed">
+            Material pilihan yang ringan, adem, dan mudah dibentuk. Dirancang khusus untuk menemani aktivitas kuliah, kerja, hingga momen spesialmu.
+          </p>
+          <div class="flex flex-wrap gap-4 pt-2">
+            <button onclick="switchView('catalog')" class="px-7 py-3.5 rounded-full bg-dustyDark text-white font-semibold text-sm hover:bg-espresso transition shadow-md">
+              Belanja Sekarang
+            </button>
+            <button onclick="scrollToCategories()" class="px-7 py-3.5 rounded-full bg-white text-espresso font-semibold text-sm border border-beige hover:border-dustyDark transition">
+              Lihat Kategori
+            </button>
+          </div>
+        </div>
+        <div class="relative">
+          <div class="aspect-[4/5] max-w-md mx-auto rounded-3xl overflow-hidden shadow-xl border-4 border-white">
+            <img src="images/gambar_utama.jpeg" alt="Model Hijab Lumina Scarf" class="w-full h-full object-cover" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Kategori Utama -->
+    <section id="section-categories" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+      <div class="text-center max-w-2xl mx-auto mb-12">
+        <h2 class="font-serif text-3xl sm:text-4xl font-bold">Kategori Pilihan</h2>
+        <p class="text-mocha text-sm mt-2">Pilih model hijab sesuai gaya dan kenyamanan aktivitas harianmu</p>
+      </div>
+      <div class="grid md:grid-cols-3 gap-6">
+        <div onclick="filterByMainCategory('Segi Empat')" class="group cursor-pointer relative rounded-2xl overflow-hidden h-72 shadow-sm">
+          <img src="images/Segi_Empat_Katun_Paris_Jadul.jpeg" alt="Hijab Segi Empat" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
+          <div class="absolute inset-0 bg-gradient-to-t from-espresso/80 via-espresso/20 to-transparent flex flex-col justify-end p-6 text-white">
+            <h3 class="font-serif text-2xl font-bold">Hijab Segi Empat</h3>
+            <p class="text-xs text-beige mt-1">Voal, Polycotton, Katun Paris • Mulai Rp20.000</p>
+          </div>
+        </div>
+        <div onclick="filterByMainCategory('Pashmina')" class="group cursor-pointer relative rounded-2xl overflow-hidden h-72 shadow-sm">
+          <img src="images/Pashmina_Kaos_Rayon.jpeg" alt="Pashmina" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
+          <div class="absolute inset-0 bg-gradient-to-t from-espresso/80 via-espresso/20 to-transparent flex flex-col justify-end p-6 text-white">
+            <h3 class="font-serif text-2xl font-bold">Pashmina</h3>
+            <p class="text-xs text-beige mt-1">Viscose, Kaos, Silk, Ceruty Babydoll • Mulai Rp30.000</p>
+          </div>
+        </div>
+        <div onclick="filterByMainCategory('Bergo')" class="group cursor-pointer relative rounded-2xl overflow-hidden h-72 shadow-sm">
+          <img src="images/Bergo_Berpad_Daily.jpeg" alt="Bergo Instan" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
+          <div class="absolute inset-0 bg-gradient-to-t from-espresso/80 via-espresso/20 to-transparent flex flex-col justify-end p-6 text-white">
+            <h3 class="font-serif text-2xl font-bold">Bergo Instan</h3>
+            <p class="text-xs text-beige mt-1">Berpad, Non-Pad, Sport, Zipper, Syar'i • Mulai Rp25.000</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Promo Banner -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+      <div class="rounded-3xl bg-dusty/25 border border-dusty/40 p-8 sm:p-12 flex flex-col md:flex-row items-center justify-between gap-6">
+        <div class="space-y-2 text-center md:text-left">
+          <span class="px-3 py-1 rounded-full bg-dustyDark text-white text-xs font-semibold">PROMO BUNDLING HEMAT</span>
+          <h3 class="font-serif text-3xl sm:text-4xl font-bold text-espresso">Beli 3 Hijab Segi Empat Hanya Rp40.000!</h3>
+          <p class="text-sm text-mocha">Bebas pilih warna favoritmu untuk koleksi Katun Paris & Polycotton. Berlaku selama persediaan masih ada.</p>
+        </div>
+        <button onclick="switchView('catalog')" class="px-7 py-3.5 rounded-full bg-espresso text-white text-sm font-semibold hover:bg-dustyDark transition shrink-0">
+          Klaim Penawaran
+        </button>
+      </div>
+    </section>
+
+    <!-- Produk Terlaris -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div class="flex items-end justify-between mb-8">
+        <div>
+          <span class="text-xs font-semibold uppercase tracking-wider text-dustyDark">Favorit Pelanggan</span>
+          <h2 class="font-serif text-3xl font-bold mt-1">Produk Terlaris</h2>
+        </div>
+        <button onclick="switchView('catalog')" class="text-sm font-semibold text-dustyDark hover:underline">Lihat Semua &rarr;</button>
+      </div>
+      <div id="bestSellerGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+    </section>
+
+    <!-- Testimoni Pelanggan -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+      <h2 class="font-serif text-3xl font-bold text-center mb-10">Kata Pelanggan Lumina Scarf</h2>
+      <div class="grid md:grid-cols-3 gap-6">
+        <div class="bg-white p-6 rounded-2xl border border-beige">
+          <div class="text-amber-400 text-sm mb-2">★★★★★</div>
+          <p class="text-sm text-mocha italic">"Voal Premium-nya beneran langsung tegak di dahi tanpa perlu disetrika lama. Harga Rp27.000 tapi kualitasnya kayak hijab butik!"</p>
+          <p class="font-bold text-xs mt-4">— Nadya S., Mahasiswi</p>
+        </div>
+        <div class="bg-white p-6 rounded-2xl border border-beige">
+          <div class="text-amber-400 text-sm mb-2">★★★★★</div>
+          <p class="text-sm text-mocha italic">"Pashmina Kaos Rayon dan Ceruty-nya adem banget dipakai ngantor seharian. Warnanya juga kalem-kalem, pasti repeat order."</p>
+          <p class="font-bold text-xs mt-4">— Rina Kartika, Karyawan Swasta</p>
+        </div>
+        <div class="bg-white p-6 rounded-2xl border border-beige">
+          <div class="text-amber-400 text-sm mb-2">★★★★★</div>
+          <p class="text-sm text-mocha italic">"Bergo Syar'i dan Bergo Sport-nya nyaman dipakai harian. Pengiriman cepat dan checkout via WhatsApp sangat praktis."</p>
+          <p class="font-bold text-xs mt-4">— Siti Nurhaliza, Ibu Rumah Tangga</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- VIEW 2: KATALOG PRODUK (CARD GRID) -->
+  <section id="view-catalog" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <div class="mb-8 text-center max-w-2xl mx-auto">
+      <span class="text-xs font-semibold uppercase tracking-wider text-dustyDark">Koleksi Lengkap</span>
+      <h1 class="font-serif text-3xl sm:text-4xl font-bold mt-1">Katalog Menu Hijab</h1>
+      <p class="text-sm text-mocha mt-2">Temukan hijab impianmu berdasarkan kategori, warna, dan rentang harga Rp20.000 – Rp45.000.</p>
+    </div>
+
+    <!-- Filter & Pencarian Menu -->
+    <div class="bg-white p-5 rounded-2xl border border-beige mb-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 shadow-xs">
+      <div>
+        <label class="block text-xs font-semibold text-mocha mb-1">Cari Menu Hijab</label>
+        <input type="text" id="catalogSearch" placeholder="Ketik nama hijab..." oninput="renderCatalog()"
+          class="w-full px-3 py-2 text-sm rounded-xl border border-beige focus:outline-none focus:border-dusty" />
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-mocha mb-1">Kategori</label>
+        <select id="filterCategory" onchange="renderCatalog()" class="w-full px-3 py-2 text-sm rounded-xl border border-beige bg-white">
+          <option value="ALL">Semua Kategori</option>
+          <option value="Segi Empat">Segi Empat</option>
+          <option value="Pashmina">Pashmina</option>
+          <option value="Bergo">Bergo</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-mocha mb-1">Filter Warna</label>
+        <select id="filterColor" onchange="renderCatalog()" class="w-full px-3 py-2 text-sm rounded-xl border border-beige bg-white">
+          <option value="ALL">Semua Warna</option>
+          <option value="Cream">Cream</option>
+          <option value="Beige">Beige</option>
+          <option value="Dusty Pink">Dusty Pink</option>
+          <option value="Mocca">Mocca</option>
+          <option value="Hitam">Hitam</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-mocha mb-1">Urutkan Harga</label>
+        <select id="sortOrder" onchange="renderCatalog()" class="w-full px-3 py-2 text-sm rounded-xl border border-beige bg-white">
+          <option value="default">Paling Sesuai</option>
+          <option value="price_asc">Harga Termurah (Rp20rb+)</option>
+          <option value="price_desc">Harga Tertinggi</option>
+          <option value="bestseller">Paling Laris</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- GRID KARTU PRODUK -->
+    <div id="catalogGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      <!-- Data kartu produk akan dirender otomatis dari app.js -->
+    </div>
+  </section>
+
+  <!-- VIEW 3: DETAIL PRODUK -->
+  <section id="view-detail" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <button onclick="switchView('catalog')" class="text-sm text-mocha hover:text-espresso mb-6 inline-flex items-center gap-1">
+      &larr; Kembali ke Katalog
+    </button>
+    <div id="productDetailContainer" class="bg-white rounded-3xl p-6 sm:p-10 border border-beige grid md:grid-cols-2 gap-10"></div>
+
+    <div class="mt-14">
+      <h3 class="font-serif text-2xl font-bold mb-6">Rekomendasi Produk Serupa</h3>
+      <div id="relatedProductsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+    </div>
+  </section>
+
+  <!-- VIEW 4: RIWAYAT PESANAN -->
+  <section id="view-history" class="hidden max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <h1 class="font-serif text-3xl font-bold mb-2">Riwayat Pesanan</h1>
+    <p class="text-sm text-mocha mb-6">Pantau status pesanan hijabmu secara real-time.</p>
+    <div id="orderHistoryList" class="space-y-4"></div>
+  </section>
+
+  <!-- VIEW 5: TENTANG KAMI -->
+  <section id="view-about" class="hidden max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16 text-center space-y-6">
+    <span class="text-xs font-bold uppercase tracking-widest text-dustyDark">Profil Brand</span>
+    <h1 class="font-serif text-4xl font-bold">Tentang Lumina Scarf</h1>
+    <p class="text-mocha leading-relaxed">
+      Lumina Scarf hadir dengan misi menghadirkan koleksi hijab berkualitas tinggi yang nyaman, modis, dan tetap terjangkau bagi perempuan remaja hingga dewasa di seluruh Indonesia. Dengan kurasi bahan terbaik mulai dari Voal Ultrafine, Ceruty Babydoll, hingga Jersey Premium, kami percaya setiap muslimah berhak tampil percaya diri setiap hari.
+    </p>
+    <div class="bg-white p-6 rounded-2xl border border-beige text-left max-w-lg mx-auto space-y-2 text-sm">
+      <p><strong>Alamat Butik:</strong> Jl. Pandanaran No. 88, Semarang, Jawa Tengah</p>
+      <p><strong>WhatsApp Admin:</strong> +62 812-3456-7890</p>
+      <p><strong>Jam Operasional:</strong> Senin – Sabtu (08.00 – 20.00 WIB)</p>
+    </div>
+  </section>
+
+  <!-- VIEW 6: DASHBOARD ADMIN -->
+  <section id="view-admin" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <div class="flex flex-wrap items-center justify-between gap-4 mb-8">
+      <div>
+        <h1 class="font-serif text-3xl font-bold">Dashboard Admin — Lumina Scarf</h1>
+        <p class="text-xs text-mocha">Kelola katalog produk, pesanan pembeli, pengeluaran toko, dan laporan keuangan.</p>
+      </div>
+      <button onclick="logoutAdmin()" class="px-4 py-2 rounded-xl bg-espresso text-white text-xs font-semibold">Keluar Admin</button>
+    </div>
+
+    <!-- Ringkasan Keuangan & Statistik -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 mb-8">
+      <div class="bg-white p-5 rounded-2xl border border-beige">
+        <p class="text-xs text-mocha">Total Pemasukan</p>
+        <p id="statIncome" class="text-xl font-bold text-emerald-700 mt-1">Rp0</p>
+      </div>
+      <div class="bg-white p-5 rounded-2xl border border-beige">
+        <p class="text-xs text-mocha">Total Pengeluaran</p>
+        <p id="statExpense" class="text-xl font-bold text-rose-600 mt-1">Rp0</p>
+      </div>
+      <div class="bg-white p-5 rounded-2xl border border-beige">
+        <p class="text-xs text-mocha">Laba Bersih</p>
+        <p id="statProfit" class="text-xl font-bold text-espresso mt-1">Rp0</p>
+      </div>
+      <div class="bg-white p-5 rounded-2xl border border-beige">
+        <p class="text-xs text-mocha">Produk Terjual</p>
+        <p id="statSold" class="text-xl font-bold text-dustyDark mt-1">0 pcs</p>
+      </div>
+      <div class="bg-white p-5 rounded-2xl border border-beige">
+        <p class="text-xs text-mocha">Produk Terlaris</p>
+        <p id="statTopProduct" class="text-sm font-bold text-espresso mt-1 truncate">-</p>
+      </div>
+    </div>
+
+    <!-- Navigasi Tab Admin -->
+    <div class="flex gap-2 border-b border-beige mb-6">
+      <button onclick="switchAdminTab('orders')" id="tabBtn-orders" class="px-5 py-2.5 text-sm font-semibold border-b-2 border-dustyDark text-dustyDark">Data Pembeli & Pesanan</button>
+      <button onclick="switchAdminTab('products')" id="tabBtn-products" class="px-5 py-2.5 text-sm font-semibold text-mocha">Kelola Produk</button>
+      <button onclick="switchAdminTab('expenses')" id="tabBtn-expenses" class="px-5 py-2.5 text-sm font-semibold text-mocha">Pencatatan Pengeluaran</button>
+    </div>
+
+    <!-- Tab 1: Data Pembeli & Pesanan -->
+    <div id="adminTab-orders" class="bg-white rounded-2xl border border-beige overflow-x-auto">
+      <table class="w-full text-left text-sm">
+        <thead class="bg-beige/60 text-xs uppercase text-mocha">
+          <tr>
+            <th class="p-4">Kode / Tanggal</th>
+            <th class="p-4">Pembeli & Kontak</th>
+            <th class="p-4">Detail Produk</th>
+            <th class="p-4">Total Bayar</th>
+            <th class="p-4">Status</th>
+          </tr>
+        </thead>
+        <tbody id="adminOrdersTable" class="divide-y divide-beige"></tbody>
+      </table>
+    </div>
+
+    <!-- Tab 2: Kelola Produk -->
+    <div id="adminTab-products" class="hidden space-y-6">
+      <div class="bg-white p-6 rounded-2xl border border-beige">
+        <h3 id="productFormTitle" class="font-bold text-base mb-4">Tambah Produk Baru</h3>
+        <form id="adminProductForm" onsubmit="saveProduct(event)" class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+          <input type="hidden" id="prodId" />
+          <input type="text" id="prodName" placeholder="Nama Produk (mis: Segi Empat Voal)" required class="px-3 py-2 rounded-xl border border-beige" />
+          <select id="prodCategory" required class="px-3 py-2 rounded-xl border border-beige bg-white">
+            <option value="Segi Empat">Segi Empat</option>
+            <option value="Pashmina">Pashmina</option>
+            <option value="Bergo">Bergo</option>
+          </select>
+          <input type="text" id="prodSubCategory" placeholder="Sub-kategori (mis: Segi Empat Voal)" required class="px-3 py-2 rounded-xl border border-beige" />
+          <input type="text" id="prodColor" placeholder="Pilihan Warna (pisahkan koma)" required class="px-3 py-2 rounded-xl border border-beige" />
+          <input type="number" id="prodPrice" placeholder="Harga (20000 - 45000)" min="20000" max="45000" required class="px-3 py-2 rounded-xl border border-beige" />
+          <input type="number" id="prodStock" placeholder="Stok" min="0" required class="px-3 py-2 rounded-xl border border-beige" />
+          <input type="text" id="prodImage" placeholder="URL Foto Produk" required class="px-3 py-2 rounded-xl border border-beige" />
+          <select id="prodBadge" class="px-3 py-2 rounded-xl border border-beige bg-white">
+            <option value="">Tanpa Label</option>
+            <option value="Best Seller">Best Seller</option>
+            <option value="New Arrival">New Arrival</option>
+          </select>
+          <input type="text" id="prodDesc" placeholder="Deskripsi singkat bahan" class="px-3 py-2 rounded-xl border border-beige" />
+          <div class="md:col-span-3 flex gap-2">
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-dustyDark text-white font-semibold">Simpan Produk</button>
+            <button type="button" onclick="resetProductForm()" class="px-5 py-2.5 rounded-xl bg-beige text-espresso font-semibold">Reset</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-beige overflow-x-auto">
+        <table class="w-full text-left text-sm">
+          <thead class="bg-beige/60 text-xs uppercase text-mocha">
+            <tr>
+              <th class="p-4">Produk</th>
+              <th class="p-4">Kategori</th>
+              <th class="p-4">Harga</th>
+              <th class="p-4">Stok</th>
+              <th class="p-4">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="adminProductsTable" class="divide-y divide-beige"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Tab 3: Pencatatan Pengeluaran -->
+    <div id="adminTab-expenses" class="hidden grid lg:grid-cols-3 gap-6">
+      <div class="bg-white p-6 rounded-2xl border border-beige h-fit">
+        <h3 class="font-bold text-base mb-4">Catat Pengeluaran Toko</h3>
+        <form onsubmit="saveExpense(event)" class="space-y-3 text-sm">
+          <input type="text" id="expTitle" placeholder="Keterangan (mis: Beli stok kain)" required class="w-full px-3 py-2 rounded-xl border border-beige" />
+          <select id="expCategory" class="w-full px-3 py-2 rounded-xl border border-beige bg-white">
+            <option value="Stok Produk">Stok Produk</option>
+            <option value="Packing">Biaya Packing</option>
+            <option value="Ongkir Supplier">Ongkir Supplier</option>
+            <option value="Iklan / Marketing">Iklan / Marketing</option>
+            <option value="Operasional Lainnya">Operasional Lainnya</option>
+          </select>
+          <input type="number" id="expAmount" placeholder="Nominal (Rp)" min="1000" required class="w-full px-3 py-2 rounded-xl border border-beige" />
+          <input type="date" id="expDate" required class="w-full px-3 py-2 rounded-xl border border-beige" />
+          <textarea id="expNotes" placeholder="Catatan tambahan..." rows="2" class="w-full px-3 py-2 rounded-xl border border-beige"></textarea>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-dustyDark text-white font-semibold">Tambah Pengeluaran</button>
+        </form>
+      </div>
+
+      <div class="lg:col-span-2 bg-white rounded-2xl border border-beige overflow-x-auto">
+        <table class="w-full text-left text-sm">
+          <thead class="bg-beige/60 text-xs uppercase text-mocha">
+            <tr>
+              <th class="p-4">Tanggal</th>
+              <th class="p-4">Keterangan</th>
+              <th class="p-4">Kategori</th>
+              <th class="p-4">Nominal</th>
+            </tr>
+          </thead>
+          <tbody id="adminExpensesTable" class="divide-y divide-beige"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- DRAWER KERANJANG BELANJA & CHECKOUT -->
+  <div id="cartDrawer" class="fixed inset-0 z-50 hidden">
+    <div onclick="toggleCart(false)" class="absolute inset-0 bg-espresso/40 backdrop-blur-xs"></div>
+    <div class="absolute right-0 top-0 h-full w-full max-w-md bg-cream shadow-2xl flex flex-col">
+      <div class="p-5 border-b border-beige flex items-center justify-between bg-white">
+        <h3 class="font-serif text-2xl font-bold">Keranjang Belanja</h3>
+        <button onclick="toggleCart(false)" class="text-mocha hover:text-espresso text-xl">&times;</button>
+      </div>
+
+      <div id="cartItemsContainer" class="flex-1 overflow-y-auto p-5 space-y-4"></div>
+
+      <div class="p-5 bg-white border-t border-beige space-y-4">
+        <div class="flex justify-between font-bold text-base">
+          <span>Total Pembayaran</span>
+          <span id="cartTotalAmount" class="text-dustyDark">Rp0</span>
+        </div>
+
+        <form id="checkoutForm" onsubmit="submitCheckout(event)" class="space-y-2.5 text-xs">
+          <input type="text" id="buyerName" placeholder="Nama Lengkap Pembeli *" required class="w-full px-3 py-2 rounded-xl border border-beige" />
+          <input type="tel" id="buyerPhone" placeholder="No. WhatsApp Aktif (08xx) *" required class="w-full px-3 py-2 rounded-xl border border-beige" />
+          <textarea id="buyerAddress" placeholder="Alamat Lengkap Pengiriman *" rows="2" required class="w-full px-3 py-2 rounded-xl border border-beige"></textarea>
+          <select id="paymentMethod" class="w-full px-3 py-2 rounded-xl border border-beige bg-white">
+            <option value="Transfer Bank (BCA / Mandiri)">Transfer Bank (BCA / Mandiri)</option>
+            <option value="QRIS / E-Wallet (Dana / ShopeePay)">QRIS / E-Wallet (Dana / ShopeePay)</option>
+            <option value="COD (Bayar di Tempat)">COD (Bayar di Tempat)</option>
+          </select>
+          <input type="text" id="orderNotes" placeholder="Catatan pesanan (opsional)" class="w-full px-3 py-2 rounded-xl border border-beige" />
+          <button type="submit" class="w-full py-3 rounded-full bg-dustyDark text-white font-semibold text-sm hover:bg-espresso transition">
+            Checkout & Pesan via WhatsApp
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL LOGIN ADMIN -->
+  <div id="adminLoginModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-espresso/50 p-4">
+    <div class="bg-white rounded-3xl p-7 max-w-sm w-full space-y-4">
+      <div class="flex justify-between items-center">
+        <h3 class="font-serif text-2xl font-bold">Login Admin</h3>
+        <button onclick="closeAdminModal()" class="text-xl text-mocha">&times;</button>
+      </div>
+      <p class="text-xs text-mocha">Gunakan akun demo: <strong>admin</strong> / <strong>lumina123</strong></p>
+      <form onsubmit="handleAdminLogin(event)" class="space-y-3 text-sm">
+        <input type="text" id="adminUser" placeholder="Username" required class="w-full px-3 py-2 rounded-xl border border-beige" />
+        <input type="password" id="adminPass" placeholder="Password" required class="w-full px-3 py-2 rounded-xl border border-beige" />
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-dustyDark text-white font-semibold">Masuk Dashboard</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="bg-espresso text-beige mt-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 grid grid-cols-1 md:grid-cols-4 gap-8 text-sm">
+      <div>
+        <h4 class="font-serif text-2xl font-bold text-white">Lumina Scarf</h4>
+        <p class="text-xs text-beige/80 mt-2 leading-relaxed">Brand hijab modern minimalis dengan harga terjangkau untuk menemani langkah anggunmu setiap hari.</p>
+      </div>
+      <div>
+        <h5 class="font-bold text-white mb-3">Navigasi</h5>
+        <ul class="space-y-2 text-xs text-beige/80">
+          <li><button onclick="switchView('home')">Beranda</button></li>
+          <li><button onclick="switchView('catalog')">Semua Produk</button></li>
+          <li><button onclick="switchView('history')">Cek Riwayat Pesanan</button></li>
+          <li><button onclick="switchView('about')">Tentang Kami</button></li>
+        </ul>
+      </div>
+      <div>
+        <h5 class="font-bold text-white mb-3">Kontak & Sosial Media</h5>
+        <ul class="space-y-2 text-xs text-beige/80">
+          <li>WhatsApp: +62 838-4161-2252</li>
+          <li>Instagram: @lumi_nascarf.id</li>
+          <li>TikTok: @luminascarf.official</li>
+        </ul>
+      </div>
+      <div>
+        <h5 class="font-bold text-white mb-3">Metode Pembayaran</h5>
+        <p class="text-xs text-beige/80">Transfer Bank BCA, Mandiri, BNI, QRIS, GoPay, Dana, ShopeePay, dan COD.</p>
+      </div>
+    </div>
+    <div class="border-t border-white/10 py-4 text-center text-xs text-beige/60">
+      &copy; 2026 Lumina Scarf. Hak Cipta Dilindungi.
+    </div>
+  </footer>
+
+  <!-- SCRIPT -->
+  <script src="app.js"></script>
+</body>
+</html>
