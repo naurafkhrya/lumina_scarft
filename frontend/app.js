@@ -1,5 +1,5 @@
 const API_URL = 'http://localhost:3000/api';
-const ADMIN_WA_NUMBER = '6281234567890';
+const ADMIN_WA_NUMBER = '6283841612252';
 
 // Konfigurasi akun admin terpisah (tidak dicampur dengan daftar pengguna biasa)
 const ADMIN_CREDENTIALS = {
@@ -23,9 +23,9 @@ const DEFAULT_PRODUCTS = [
   { id: 11, name: 'Bergo Bertali & Zipper', category: 'Bergo', sub_category: 'Bergo Bertali / Zipper', color: 'Beige, Mocca, Hitam, Dusty Pink', price: 33000, stock: 30, description: 'Dilengkapi tali belakang dan resleting dagu fleksibel.', image_url: 'images/Bergo_Bertali_Zipper.jpeg', badge: null, rating: 4.9, sold_count: 39 },
 ];
 
-let products = [];
-let orders = [];
-let expenses = [];
+let products = JSON.parse(localStorage.getItem('lumina_products')) || [...DEFAULT_PRODUCTS];
+let orders = JSON.parse(localStorage.getItem('lumina_orders')) || [];
+let expenses = JSON.parse(localStorage.getItem('lumina_expenses')) || [];
 let cart = JSON.parse(localStorage.getItem('lumina_cart')) || [];
 let users = JSON.parse(localStorage.getItem('lumina_users')) || [];
 let currentUser = JSON.parse(sessionStorage.getItem('lumina_current_user')) || null;
@@ -39,8 +39,8 @@ function formatRupiah(num) {
 }
 
 // Inisialisasi Aplikasi
-document.addEventListener('DOMContentLoaded', async () => {
-  await fetchAllData();
+document.addEventListener('DOMContentLoaded', () => {
+  fetchAllData();
   updateCartUI();
   updateActiveUserUI();
 
@@ -54,21 +54,10 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 });
 
-async function fetchAllData() {
-  try {
-    const [prodRes, ordRes, expRes] = await Promise.all([
-      fetch(`${API_URL}/products`),
-      fetch(`${API_URL}/orders`),
-      fetch(`${API_URL}/expenses`)
-    ]);
-    const fetchedProducts = await prodRes.json();
-    products = fetchedProducts.length > 0 ? fetchedProducts : DEFAULT_PRODUCTS;
-    orders = await ordRes.json();
-    expenses = await expRes.json();
-  } catch (error) {
-    console.warn('Backend tidak terhubung, menggunakan data produk lokal.');
-    products = DEFAULT_PRODUCTS;
-  }
+function fetchAllData() {
+  products = JSON.parse(localStorage.getItem('lumina_products')) || [...DEFAULT_PRODUCTS];
+  orders = JSON.parse(localStorage.getItem('lumina_orders')) || [];
+  expenses = JSON.parse(localStorage.getItem('lumina_expenses')) || [];
 
   renderHomeSections();
   renderCatalog();
@@ -388,7 +377,7 @@ function openProductDetail(id) {
   switchView('detail');
 }
 
-// ==================== KERANJANG & CHECKOUT ====================
+// ==================== KERANJANG & CHECKOUT WHATSAPP LANGSUNG ====================
 function quickAddToCart(id) {
   const p = products.find(item => item.id === id);
   if (!p || p.stock <= 0) return;
@@ -475,41 +464,93 @@ function toggleCart(show) {
   if (drawer) drawer.classList.toggle('hidden', !show);
 }
 
-async function submitCheckout(e) {
-  e.preventDefault();
-  if (!cart.length) return alert('Keranjang belanja masih kosong!');
+function buildWhatsAppOrderUrl() {
+  const buyerName = (document.getElementById('buyerName')?.value || '').trim();
+  const phone = (document.getElementById('buyerPhone')?.value || '').trim();
+  const address = (document.getElementById('buyerAddress')?.value || '').trim();
+  const paymentMethod = document.getElementById('paymentMethod')?.value || '-';
+  const notes = (document.getElementById('orderNotes')?.value || '').trim();
+  const totalAmount = cart.reduce((sum, i) => sum + i.price * i.qty, 0);
 
-  const payload = {
+  const itemLines = cart.length
+    ? cart.map(i => `- ${i.name} (${i.selectedColor}) x${i.qty} = ${formatRupiah(i.price * i.qty)}`).join('\n')
+    : '- (Belum ada item di keranjang)';
+
+  const text =
+    `Halo Admin *Lumina Scarf*, saya ingin memesan:\n\n` +
+    (buyerName ? `*Nama:* ${buyerName}\n` : '') +
+    (phone ? `*No. WA:* ${phone}\n` : '') +
+    (address ? `*Alamat:* ${address}\n` : '') +
+    `*Pembayaran:* ${paymentMethod}\n` +
+    (notes ? `*Catatan:* ${notes}\n` : '') +
+    `\n*Detail Produk:*\n${itemLines}\n\n` +
+    `*Total Bayar:* ${formatRupiah(totalAmount)}`;
+
+  return `https://wa.me/${ADMIN_WA_NUMBER}?text=${encodeURIComponent(text)}`;
+}
+
+function syncWhatsAppCheckoutLink(e) {
+  if (!cart.length) {
+    if (e) e.preventDefault();
+    alert('Keranjang belanja masih kosong!');
+    return;
+  }
+
+  const buyerName = (document.getElementById('buyerName')?.value || '').trim();
+  const phone = (document.getElementById('buyerPhone')?.value || '').trim();
+  const address = (document.getElementById('buyerAddress')?.value || '').trim();
+
+  if (!buyerName || !phone || !address) {
+    if (e) e.preventDefault();
+    alert('Lengkapi Nama, No. WhatsApp, dan Alamat Pengiriman terlebih dahulu.');
+    return;
+  }
+
+  const orderCode = 'LMN-' + Date.now().toString().slice(-6);
+  const paymentMethod = document.getElementById('paymentMethod')?.value || '-';
+  const notes = (document.getElementById('orderNotes')?.value || '').trim();
+  const totalAmount = cart.reduce((sum, i) => sum + i.price * i.qty, 0);
+
+  const waUrl = buildWhatsAppOrderUrl();
+  const linkEl = document.getElementById('directWaLink');
+  if (linkEl) linkEl.href = waUrl;
+
+  // Simpan riwayat lokal di browser (tanpa backend)
+  const newOrder = {
+    id: Date.now(),
+    order_code: orderCode,
     user_email: currentUser ? currentUser.email : null,
-    buyer_name: document.getElementById('buyerName').value,
-    phone: document.getElementById('buyerPhone').value,
-    address: document.getElementById('buyerAddress').value,
-    payment_method: document.getElementById('paymentMethod').value,
-    notes: document.getElementById('orderNotes').value,
-    total_amount: cart.reduce((sum, i) => sum + i.price * i.qty, 0),
-    items: cart
+    buyer_name: buyerName,
+    phone,
+    address,
+    payment_method: paymentMethod,
+    notes,
+    total_amount: totalAmount,
+    status: 'Menunggu Konfirmasi WA',
+    items: cart.map(i => ({
+      product_name: i.name,
+      selected_color: i.selectedColor,
+      quantity: i.qty,
+      price: i.price
+    }))
   };
 
-  try {
-    const res = await fetch(`${API_URL}/orders`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
-    });
-    const data = await res.json();
+  orders.unshift(newOrder);
+  localStorage.setItem('lumina_orders', JSON.stringify(orders));
 
-    const itemLines = cart.map(i => `- ${i.name} (${i.selectedColor}) x${i.qty} = ${formatRupiah(i.price * i.qty)}`).join('%0A');
-    const waText = `Halo Admin *Lumina Scarf*, saya ingin konfirmasi pesanan:%0A%0A*Kode:* ${data.order_code || 'BARU'}%0A*Nama:* ${payload.buyer_name}%0A*Alamat:* ${payload.address}%0A*Pembayaran:* ${payload.payment_method}%0A%0A*Detail Pesanan:*%0A${itemLines}%0A%0A*Total Bayar:* ${formatRupiah(payload.total_amount)}`;
+  cart = [];
+  saveCart();
+  toggleCart(false);
+  document.getElementById('checkoutForm')?.reset();
+  updateActiveUserUI();
+  renderOrderHistory();
+}
 
-    cart = [];
-    saveCart();
-    toggleCart(false);
-    document.getElementById('checkoutForm').reset();
-    await fetchAllData();
-
-    window.open(`https://wa.me/${ADMIN_WA_NUMBER}?text=${waText}`, '_blank');
-  } catch (err) {
-    alert('Gagal memproses pesanan. Pastikan backend & MySQL aktif.');
+function submitCheckout(e) {
+  e.preventDefault();
+  syncWhatsAppCheckoutLink(null);
+  if (!cart.length && orders.length) {
+    window.open(buildWhatsAppOrderUrl(), '_blank', 'noopener');
   }
 }
 
@@ -639,16 +680,27 @@ function switchAdminTab(tab) {
   if (activeBtn) activeBtn.classList.add('border-b-2', 'border-dustyDark', 'text-dustyDark');
 }
 
-async function renderAdminDashboard() {
-  try {
-    const finRes = await fetch(`${API_URL}/finance/summary`);
-    const fin = await finRes.json();
-    document.getElementById('statIncome').innerText = formatRupiah(fin.total_income);
-    document.getElementById('statExpense').innerText = formatRupiah(fin.total_expense);
-    document.getElementById('statProfit').innerText = formatRupiah(fin.net_profit);
-    document.getElementById('statSold').innerText = `${fin.total_sold} pcs`;
-    document.getElementById('statTopProduct').innerText = fin.top_product;
-  } catch (e) {}
+function renderAdminDashboard() {
+  const totalIncome = orders.reduce((sum, o) => sum + Number(o.total_amount || 0), 0);
+  const totalExpense = expenses.reduce((sum, ex) => sum + Number(ex.amount || 0), 0);
+  const netProfit = totalIncome - totalExpense;
+  const totalSold = orders.reduce(
+    (sum, o) => sum + (o.items || []).reduce((s, i) => s + Number(i.quantity || 0), 0),
+    0
+  );
+  const topProd = [...products].sort((a, b) => (b.sold_count || 0) - (a.sold_count || 0))[0];
+
+  const elIncome = document.getElementById('statIncome');
+  const elExpense = document.getElementById('statExpense');
+  const elProfit = document.getElementById('statProfit');
+  const elSold = document.getElementById('statSold');
+  const elTop = document.getElementById('statTopProduct');
+
+  if (elIncome) elIncome.innerText = formatRupiah(totalIncome);
+  if (elExpense) elExpense.innerText = formatRupiah(totalExpense);
+  if (elProfit) elProfit.innerText = formatRupiah(netProfit);
+  if (elSold) elSold.innerText = `${totalSold} pcs`;
+  if (elTop) elTop.innerText = topProd ? topProd.name : '-';
 
   const ordersTable = document.getElementById('adminOrdersTable');
   if (ordersTable) {
@@ -660,6 +712,7 @@ async function renderAdminDashboard() {
         <td class="p-4 font-bold text-dustyDark">${formatRupiah(o.total_amount)}</td>
         <td class="p-4">
           <select onchange="updateOrderStatus(${o.id}, this.value)" class="px-2.5 py-1 rounded-lg border border-beige text-xs bg-white">
+            <option value="Menunggu Konfirmasi WA" ${o.status === 'Menunggu Konfirmasi WA' ? 'selected' : ''}>Menunggu Konfirmasi WA</option>
             <option value="Pending" ${o.status === 'Pending' ? 'selected' : ''}>Pending</option>
             <option value="Lunas" ${o.status === 'Lunas' ? 'selected' : ''}>Lunas</option>
             <option value="Dikirim" ${o.status === 'Dikirim' ? 'selected' : ''}>Dikirim</option>
@@ -668,117 +721,13 @@ async function renderAdminDashboard() {
       </tr>
     `).join('');
   }
+}
 
-  const productsTable = document.getElementById('adminProductsTable');
-  if (productsTable) {
-    productsTable.innerHTML = products.map(p => `
-      <tr>
-        <td class="p-4 font-semibold">${p.name}</td>
-        <td class="p-4 text-xs">${p.category} (${p.sub_category})</td>
-        <td class="p-4 font-bold">${formatRupiah(p.price)}</td>
-        <td class="p-4">${p.stock} pcs</td>
-        <td class="p-4 space-x-2 text-xs">
-          <button onclick="editProduct(${p.id})" class="text-blue-600 font-semibold">Edit</button>
-          <button onclick="deleteProduct(${p.id})" class="text-rose-600 font-semibold">Hapus</button>
-        </td>
-      </tr>
-    `).join('');
+function updateOrderStatus(id, status) {
+  const target = orders.find(o => o.id === id);
+  if (target) {
+    target.status = status;
+    localStorage.setItem('lumina_orders', JSON.stringify(orders));
   }
-
-  const expensesTable = document.getElementById('adminExpensesTable');
-  if (expensesTable) {
-    expensesTable.innerHTML = expenses.map(ex => `
-      <tr>
-        <td class="p-4 text-xs">${ex.expense_date.slice(0, 10)}</td>
-        <td class="p-4 font-semibold">${ex.title}<br><span class="text-xs font-normal text-mocha">${ex.notes || ''}</span></td>
-        <td class="p-4 text-xs">${ex.category}</td>
-        <td class="p-4 font-bold text-rose-600">${formatRupiah(ex.amount)}</td>
-      </tr>
-    `).join('');
-  }
-}
-
-async function updateOrderStatus(id, status) {
-  await fetch(`${API_URL}/orders/${id}/status`, {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ status })
-  });
-  await fetchAllData();
-}
-
-function editProduct(id) {
-  const p = products.find(item => item.id === id);
-  if (!p) return;
-  document.getElementById('productFormTitle').innerText = 'Edit Produk: ' + p.name;
-  document.getElementById('prodId').value = p.id;
-  document.getElementById('prodName').value = p.name;
-  document.getElementById('prodCategory').value = p.category;
-  document.getElementById('prodSubCategory').value = p.sub_category;
-  document.getElementById('prodColor').value = p.color;
-  document.getElementById('prodPrice').value = p.price;
-  document.getElementById('prodStock').value = p.stock;
-  document.getElementById('prodImage').value = p.image_url;
-  document.getElementById('prodBadge').value = p.badge || '';
-  document.getElementById('prodDesc').value = p.description || '';
-}
-
-function resetProductForm() {
-  document.getElementById('productFormTitle').innerText = 'Tambah Produk Baru';
-  document.getElementById('adminProductForm').reset();
-  document.getElementById('prodId').value = '';
-}
-
-async function saveProduct(e) {
-  e.preventDefault();
-  const id = document.getElementById('prodId').value;
-  const payload = {
-    name: document.getElementById('prodName').value,
-    category: document.getElementById('prodCategory').value,
-    sub_category: document.getElementById('prodSubCategory').value,
-    color: document.getElementById('prodColor').value,
-    price: document.getElementById('prodPrice').value,
-    stock: document.getElementById('prodStock').value,
-    image_url: document.getElementById('prodImage').value,
-    badge: document.getElementById('prodBadge').value,
-    description: document.getElementById('prodDesc').value
-  };
-
-  const url = id ? `${API_URL}/products/${id}` : `${API_URL}/products`;
-  const method = id ? 'PUT' : 'POST';
-
-  await fetch(url, {
-    method,
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload)
-  });
-
-  resetProductForm();
-  await fetchAllData();
-}
-
-async function deleteProduct(id) {
-  if (!confirm('Hapus produk ini?')) return;
-  await fetch(`${API_URL}/products/${id}`, { method: 'DELETE' });
-  await fetchAllData();
-}
-
-async function saveExpense(e) {
-  e.preventDefault();
-  const payload = {
-    title: document.getElementById('expTitle').value,
-    category: document.getElementById('expCategory').value,
-    amount: document.getElementById('expAmount').value,
-    expense_date: document.getElementById('expDate').value,
-    notes: document.getElementById('expNotes').value
-  };
-
-  await fetch(`${API_URL}/expenses`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload)
-  });
-
-  e.target.reset();
-  await fetchAllData();
+  fetchAllData();
 }
